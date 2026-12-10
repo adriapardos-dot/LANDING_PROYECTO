@@ -8,6 +8,7 @@ Las entradas más recientes van arriba.
 ## Contexto general
 
 - **Proyecto:** LANDING PROYECTO
+- **Repositorio:** https://github.com/adriapardos-dot/LANDING_PROYECTO (rama `main`; el repo git está en la raíz `LANDING PROYECTO/`, con `Lowely_Scanner/` como subcarpeta)
 - **App principal:** `Lowely_Scanner/` (Next.js + shadcn/ui)
 - **Idioma de trabajo:** español
 
@@ -43,6 +44,13 @@ Las entradas más recientes van arriba.
 ---
 
 ## Historial de conversaciones
+
+### 2026-12-10 — Subida a GitHub
+
+- **Pedido:** subir el proyecto a https://github.com/adriapardos-dot/LANDING_PROYECTO.
+- **Hecho:** repo git creado en la raíz (se eliminó el `.git` vacío de `Lowely_Scanner`, sin commits, para no tener un repo dentro de otro; se borró el `package-lock.json` vacío de la raíz). Añadidos `.gitignore` y `README.md` en la raíz. Commit inicial `d349fe6` (55 archivos, sin node_modules/.next/.env) subido a `main`.
+- **Decisiones:** autor de commits configurado solo para este repo como `adriapardos-dot <adriapardos-dot@users.noreply.github.com>` (git no tenía identidad). `MEMORIA.md` y `CLAUDE.md` van incluidos en el repo.
+- **Para desplegar en Vercel:** indicar `Lowely_Scanner` como "Root Directory".
 
 ### 2026-12-10 — Header y dock se turnan; logo dentro del dock
 
