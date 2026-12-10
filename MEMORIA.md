@@ -41,7 +41,7 @@ Las entradas más recientes van arriba.
 - [ ] Definir precios reales de Premium y conectar el botón "Hazte Premium" a un pago.
 - [ ] Testimonios reales en `components/landing/testimonials.tsx` (ahora tarjetas placeholder). El reto dice "no se aceptan contenidos de relleno": quitar la sección o poner opiniones reales (no inventarlas).
 - [ ] Confirmar la ortografía del email (`lowleyscanner` vs `Lowely`) y, si hay, dirección postal para el JSON-LD de Organization.
-- [ ] PageSpeed móvil: Performance 95 en local (LCP simulado 2,8 s). El suelo es React/Next (~120 KB) + fuentes Inter/Outfit (79 KB): sin JS da 99 y sin fuentes 97. Para 100 haría falta una decisión de diseño (p. ej. Inter → fuente del sistema). Medir de nuevo en PSI tras desplegar (Vercel usa HTTP/2 y puede dar algo mejor).
+- [ ] PageSpeed móvil: Performance 98 en Vercel (95 en local; LCP simulado 2,4 s). El suelo es React/Next (~120 KB) + fuentes Inter/Outfit (79 KB): sin JS da 99 y sin fuentes 97. Para 100 haría falta una decisión de diseño (p. ej. Inter → fuente del sistema). Medir de nuevo en PSI tras desplegar (Vercel usa HTTP/2 y puede dar algo mejor).
 - [ ] Tras desplegar: repetir PageSpeed (móvil y escritorio), Is Agentic y Pingdom (ubicación en Europa).
 - [ ] Redes sociales reales (el footer ahora solo enlaza email y GitHub).
 - [ ] Que "Acepto el reto" rellene el buscador con ese presupuesto (ahora solo hace scroll).
@@ -67,7 +67,7 @@ Las entradas más recientes van arriba.
   - Probado y descartado: `experimental.inlineCss` (duplica el CSS en el HTML) y `content-visibility: auto` (rompe los saltos a anclas del dock y el menú).
   - Tests: `npm test` (6 unitarios) y `BASE_URL=… npm run test:endpoints` (21 contra el servidor).
 - **Resultados (local, `next start`):** typecheck, eslint y build OK; 6/6 y 21/21 tests. Lighthouse escritorio 100/100/100/100; móvil 95/100/100/100.
-- **Subido a GitHub** (rama `main`, junto con el overlay a 70) a petición del usuario; Vercel lo despliega solo.
+- **Subido a GitHub** (commit `b292c32`, rama `main`, junto con el overlay a 70); Vercel lo desplegó solo. En la web publicada: 21/21 tests de endpoints; Lighthouse móvil 98/100/100/100 (LCP 2,4 s) y escritorio 100/100/100/100.
 - **Pendiente:** las decisiones de la lista de pendientes.
 
 ### 2026-12-10 — Overlay del acceso en gris oscuro
