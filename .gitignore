@@ -1,0 +1,17 @@
+# Dependencias y builds (cada subproyecto tiene además su propio .gitignore)
+node_modules/
+.next/
+out/
+build/
+
+# Variables de entorno y credenciales
+.env*
+*.pem
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Ajustes locales de Claude Code
+.claude/settings.local.json
