@@ -4,6 +4,7 @@ import { useId, useRef, useState, type FormEvent, type KeyboardEvent } from "rea
 import { Eye, EyeOff, LoaderCircle } from "lucide-react"
 
 import { EMAIL_RE, login, passwordProblem, register } from "@/lib/auth-demo"
+import { safeReturnPath } from "@/lib/return-path"
 
 type Mode = "login" | "registro"
 
@@ -34,7 +35,7 @@ function Field({
         </p>
       ) : (
         hint && (
-          <p id={`${id}-hint`} className="mt-1 text-xs text-ink/60">
+          <p id={`${id}-hint`} className="mt-1 text-xs text-ink/75">
             {hint}
           </p>
         )
@@ -90,7 +91,7 @@ function PasswordInput({
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
         aria-pressed={visible}
-        className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full p-2 text-ink/60 hover:bg-sky/30 hover:text-ink"
+        className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full p-2 text-ink/75 hover:bg-sky/30 hover:text-ink"
       >
         {visible ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
       </button>
@@ -157,8 +158,12 @@ export function AuthPanel() {
   )
 }
 
-/** Tras entrar: navegación completa para que proxy.ts vea la cookie nueva */
-const goHome = () => window.location.replace("/")
+/**
+ * Tras entrar: vuelve a la página indicada en ?volver= (p. ej. "/#buscador"
+ * para relanzar la búsqueda pendiente) o a la home. Navegación completa para
+ * que la página cargue ya con la sesión iniciada.
+ */
+const goHome = () => window.location.replace(safeReturnPath(new URLSearchParams(window.location.search).get("volver")))
 
 /* ---------- Formulario de registro ---------- */
 

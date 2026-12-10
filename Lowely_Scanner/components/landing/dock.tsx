@@ -21,8 +21,8 @@ type Icon = ComponentType<{ className?: string; "aria-hidden"?: boolean }>
 export type DockEntry =
   | {
       kind: "link"
-      /** Ancla, p. ej. "#retos" ("#" = arriba del todo) */
-      href: `#${string}`
+      /** Ancla ("#retos", "#" = arriba del todo) o ruta ("/acceso") */
+      href: string
       label: string
       icon: Icon
       /** "brand" = icono de marca (fondo naranja fijo, sin estado activo) */
@@ -204,7 +204,7 @@ export function Dock({
 function useActiveSection(entries: DockEntry[]) {
   const [active, setActive] = useState<string | null>(null)
   const hrefs = entries
-    .flatMap((e) => (e.kind === "link" && e.href.length > 1 ? [e.href] : []))
+    .flatMap((e) => (e.kind === "link" && e.href.startsWith("#") && e.href.length > 1 ? [e.href] : []))
     .join("|")
 
   useEffect(() => {

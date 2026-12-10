@@ -1,31 +1,55 @@
 import { NextResponse, type NextRequest } from "next/server"
 
+import { prefersMarkdown } from "@/lib/negotiate"
+import { safeReturnPath } from "@/lib/return-path"
+
 /**
- * Puerta de acceso: nadie ve la web sin haber iniciado sesión o creado cuenta.
- * - Sin sesión → cualquier página redirige a /acceso.
- * - Con sesión → /acceso redirige a la landing.
+ * Proxy (antes "middleware"). Solo se ejecuta en dos casos (ver `matcher`),
+ * así que las visitas normales a la web no pasan por aquí y no pagan su coste:
  *
- * Es una comprobación "optimista" (solo mira que exista la cookie). Con el login
- * de demostración basta; con un backend real habría que verificar la sesión.
+ * 1. Peticiones que piden Markdown (`Accept: text/markdown`, agentes de IA):
+ *    se reescriben a /md/... que devuelve la página en Markdown, o un 404
+ *    en Markdown si la ruta no existe.
+ * 2. /acceso con sesión iniciada: no tiene sentido ver el login → se vuelve a
+ *    la página indicada en ?volver= (o a la home).
+ *
+ * La home es pública: el login solo se pide al usar el buscador o Premium.
  */
 
 const SESSION_COOKIE = "lowely_session" // igual que en lib/auth-demo.ts
-const AUTH_PATH = "/acceso"
+
+/** Rutas que nunca se negocian (archivos, imágenes, endpoints de máquina) */
+function isAsset(pathname: string) {
+  return (
+    pathname.startsWith("/md") ||
+    pathname.startsWith("/_next") ||
+    pathname.startsWith("/opengraph-image") ||
+    /\.[a-z0-9]+$/i.test(pathname) // robots.txt, sitemap.xml, llms.txt, favicon.ico...
+  )
+}
 
 export function proxy(request: NextRequest) {
-  const loggedIn = request.cookies.has(SESSION_COOKIE)
-  const onAuthPage = request.nextUrl.pathname === AUTH_PATH
+  const { pathname, searchParams } = request.nextUrl
 
-  if (!loggedIn && !onAuthPage) {
-    return NextResponse.redirect(new URL(AUTH_PATH, request.url))
+  if (prefersMarkdown(request.headers.get("accept")) && !isAsset(pathname)) {
+    const url = request.nextUrl.clone()
+    url.pathname = pathname === "/" ? "/md" : `/md${pathname}`
+    return NextResponse.rewrite(url)
   }
-  if (loggedIn && onAuthPage) {
-    return NextResponse.redirect(new URL("/", request.url))
+
+  if (pathname === "/acceso" && request.cookies.has(SESSION_COOKIE)) {
+    return NextResponse.redirect(new URL(safeReturnPath(searchParams.get("volver")), request.url))
   }
+
   return NextResponse.next()
 }
 
 export const config = {
-  // Todo menos los archivos estáticos (JS/CSS, imágenes, favicon)
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  matcher: [
+    "/acceso",
+    {
+      source: "/((?!_next/static|_next/image|favicon.ico).*)",
+      has: [{ type: "header", key: "accept", value: "(.*)text/markdown(.*)" }],
+    },
+  ],
 }

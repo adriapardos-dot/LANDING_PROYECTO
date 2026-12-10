@@ -86,7 +86,7 @@ function Group({ legend, hint, children }: { legend: string; hint?: string; chil
   return (
     <fieldset className="min-w-0">
       <legend className="mb-2 text-sm font-semibold text-ink">
-        {legend} {hint && <span className="font-normal text-ink/60">({hint})</span>}
+        {legend} {hint && <span className="font-normal text-ink/75">({hint})</span>}
       </legend>
       <div className="flex flex-wrap gap-2">{children}</div>
     </fieldset>
@@ -205,7 +205,7 @@ export function AdvancedFilters({
           onChange={(e) => set("pace", Number(e.target.value))}
           className="w-full accent-orange"
         />
-        <div className="mt-1 flex justify-between text-xs font-medium text-ink/70">
+        <div className="mt-1 flex justify-between text-xs font-medium text-ink/75">
           <span>Más km</span>
           <span className="text-teal-ink">{paceText}</span>
           <span>Más tranquilo</span>

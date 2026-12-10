@@ -28,15 +28,15 @@ export function Testimonials() {
         {testimonials.map((t) => (
           <li key={t.id} className="rounded-3xl border-2 border-dashed border-ink/20 bg-white p-6">
             <Quote className="size-8 text-sky" aria-hidden />
-            <p className="mt-3 text-ink/50 italic">{t.text}</p>
+            <p className="mt-3 text-ink/75 italic">{t.text}</p>
             <div className="mt-6 flex items-center gap-3">
-              <span className="flex size-12 items-center justify-center rounded-full bg-sky/40 text-ink/50">
+              <span className="flex size-12 items-center justify-center rounded-full bg-sky/40 text-ink/75">
                 <User className="size-6" aria-hidden />
                 <span className="sr-only">Foto pendiente</span>
               </span>
               <div>
-                <p className="font-semibold text-ink/60">{t.name}</p>
-                <p className="text-sm text-ink/50">{t.route}</p>
+                <p className="font-semibold text-ink/75">{t.name}</p>
+                <p className="text-sm text-ink/75">{t.route}</p>
               </div>
             </div>
           </li>

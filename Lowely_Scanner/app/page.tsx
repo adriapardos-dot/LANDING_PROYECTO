@@ -7,7 +7,9 @@ import { Hero } from "@/components/landing/hero"
 import { HowItWorks } from "@/components/landing/how-it-works"
 import { Navbar } from "@/components/landing/navbar"
 import { Premium } from "@/components/landing/premium"
+import { ProductIntro } from "@/components/landing/product-intro"
 import { RouteChallenges } from "@/components/landing/route-challenges"
+import { StructuredData } from "@/components/landing/structured-data"
 import { Testimonials } from "@/components/landing/testimonials"
 import { WhyUs } from "@/components/landing/why-us"
 
@@ -28,6 +30,7 @@ export default function Page() {
       <Navbar />
       <main className="flex-1">
         <Hero />
+        <ProductIntro />
         <HowItWorks />
         <ExampleRoute />
         <RouteChallenges />
@@ -39,6 +42,7 @@ export default function Page() {
       </main>
       <Footer />
       <FloatingDock />
+      <StructuredData />
     </div>
   )
 }

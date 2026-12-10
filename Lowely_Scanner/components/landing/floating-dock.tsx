@@ -1,19 +1,20 @@
 "use client"
 
-import { Backpack, CircleHelp, Compass, Crown, LogOut, MessageCircle, Search, Trophy } from "lucide-react"
+import { useSyncExternalStore } from "react"
+import { Backpack, CircleHelp, Compass, Crown, LogIn, LogOut, MessageCircle, Search, Trophy } from "lucide-react"
 
 import { useDockVisibility } from "@/hooks/use-dock-visibility"
 import { useMediaQuery } from "@/hooks/use-media-query"
-import { logout } from "@/lib/auth-demo"
+import { getSessionSnapshot, logout, parseSession, subscribeSession } from "@/lib/auth-demo"
 import { Dock, type DockEntry } from "./dock"
 
 function handleLogout() {
   logout()
-  window.location.replace("/acceso")
+  window.location.replace("/")
 }
 
-/** Logo · secciones · cerrar sesión (como Finder · apps · papelera en el Mac) */
-const entries: DockEntry[] = [
+/** Logo · secciones · sesión (como Finder · apps · papelera en el Mac) */
+const baseEntries: DockEntry[] = [
   { kind: "link", href: "#", label: "Lowely Scanner · Inicio", icon: Backpack, tone: "brand" },
   { kind: "separator" },
   { kind: "link", href: "#buscador", label: "Buscador", icon: Search },
@@ -23,8 +24,10 @@ const entries: DockEntry[] = [
   { kind: "link", href: "#opiniones", label: "Opiniones", icon: MessageCircle },
   { kind: "link", href: "#faq", label: "FAQ", icon: CircleHelp },
   { kind: "separator" },
-  { kind: "button", label: "Cerrar sesión", icon: LogOut, onSelect: handleLogout },
 ]
+
+const logoutEntry: DockEntry = { kind: "button", label: "Cerrar sesión", icon: LogOut, onSelect: handleLogout }
+const loginEntry: DockEntry = { kind: "link", href: "/acceso", label: "Iniciar sesión", icon: LogIn }
 
 /**
  * Dock flotante abajo en el centro. Se turna con el header (ver navbar.tsx):
@@ -33,6 +36,8 @@ const entries: DockEntry[] = [
  */
 export function FloatingDock() {
   const visible = useDockVisibility()
+  const loggedIn = parseSession(useSyncExternalStore(subscribeSession, getSessionSnapshot, () => null)) !== null
+  const entries = [...baseEntries, loggedIn ? logoutEntry : loginEntry]
   const isDesktop = useMediaQuery("(min-width: 768px)", true)
   const isTiny = useMediaQuery("(max-width: 380px)")
 

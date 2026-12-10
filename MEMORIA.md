@@ -19,14 +19,17 @@ Las entradas más recientes van arriba.
 <!-- Decisiones que afectan a todo el proyecto (tecnología, diseño, estructura...). -->
 
 - **Marca y concepto:** "Lowely Scanner", web para jóvenes (18-25) y mochileros. Es un **generador de rutas por etapas tipo Camino de Santiago**, NO de destinos/ciudades (el usuario lo pidió explícitamente): pones presupuesto + punto de salida y te genera la ruta circular por etapas (a pie/bici, con tramos opcionales en bus/tren/BlaBlaCar) más larga que puedes pagar. Eslogan: "Dinos cuánto tienes. Te decimos hasta dónde llegas." Tono en tuteo, nada corporativo.
-- **Paleta ("Refreshing Summer Fun"):** `#8ECAE6` sky (fondos/hero), `#219EBC` teal (secundario), `#023047` ink (texto, navbar, footer), `#FB8500` orange (CTA), `#FFB703` sun (precios/badges). Extra `#1A7F98` teal-ink para texto/enlaces sobre blanco (el teal original no llega a contraste AA). Botones naranjas con texto `ink`, no blanco (contraste). Definidos en `Lowely_Scanner/app/globals.css`.
+- **Paleta ("Refreshing Summer Fun"):** `#8ECAE6` sky (fondos/hero), `#219EBC` teal (secundario), `#023047` ink (texto, navbar, footer), `#FB8500` orange (CTA), `#FFB703` sun (precios/badges). Extra `#146C85` teal-ink (antes `#1A7F98`, no llegaba a AA sobre `sky/25`) para texto/enlaces sobre blanco (el teal original no llega a contraste AA). Botones naranjas con texto `ink`, no blanco (contraste). Definidos en `Lowely_Scanner/app/globals.css`.
 - **Tipografía:** Outfit (títulos, `--font-heading`) + Inter (texto).
-- **Tema:** forzado a claro (`forcedTheme="light"` en `layout.tsx`); la landing no tiene diseño oscuro.
+- **Tema:** solo claro; se quitó `next-themes` (y Geist Mono) porque la landing no tiene diseño oscuro.
+- **Contraste:** texto gris como mínimo `ink/75` sobre blanco y `ink/90` sobre `sky` (`ink/60` y `ink/70` no pasan AA).
 - **Rutas circulares:** empiezan y acaban en el punto de salida, así no hay coste de vuelta.
 - **Premium:** sección de suscripción (Gratis 3 rutas/mes vs Premium 3,99 €/mes o 29,99 €/año, precios orientativos). "Ver ruta completa" lleva a Premium.
 - **Datos:** todo simulado en `Lowely_Scanner/lib/routes.ts` (`generateRoute`, determinista). Para conectar datos reales, sustituir esa función con la misma firma.
-- **Acceso obligatorio:** nadie ve la web sin iniciar sesión o registrarse. `proxy.ts` (Next 16 llama "proxy" al antiguo middleware) redirige a `/acceso` si falta la cookie `lowely_session`. Auth **de demostración** en `lib/auth-demo.ts`: usuarios en localStorage con hash SHA-256, sin servidor. No es segura para producción.
-- **Proyecto académico:** "Proyecto de DAW · 2026".
+- **Acceso (cambiado el 2026-12-10, reto 100/100):** la home y las páginas de confianza son **públicas**; la cuenta se pide **al buscar una ruta** (va a `/acceso?volver=/#buscador`, la búsqueda se guarda en sessionStorage y se lanza sola al volver). `proxy.ts` ya no bloquea: solo sirve Markdown si piden `Accept: text/markdown` y saca de `/acceso` a quien ya tiene la cookie `lowely_session`. Auth **de demostración** en `lib/auth-demo.ts`: usuarios en localStorage con hash SHA-256, sin servidor. No es segura para producción.
+- **Proyecto académico:** "Proyecto de DAW · 2026". Reto de clase: PageSpeed 100 en las 4 categorías (móvil y escritorio), Is Agentic 100 y Pingdom A.
+- **Contenido compartido:** textos de producto, pasos, retos, FAQ y precios en `lib/content.ts` (los usan los componentes, el Markdown para agentes y el JSON-LD). Datos de la web en `lib/site.ts`.
+- **Email de contacto:** `contacto@lowleyscanner.com`, tal cual lo dio el usuario (ojo: "lowley" ≠ marca "Lowely"). Sin dirección postal: no se ha inventado ninguna.
 
 ---
 
@@ -36,14 +39,41 @@ Las entradas más recientes van arriba.
 - [ ] "¿Olvidaste tu contraseña?" y login con Google (no implementados).
 - [ ] Fotos reales de mochileros/rutas (ahora son degradados con icono).
 - [ ] Definir precios reales de Premium y conectar el botón "Hazte Premium" a un pago.
-- [ ] Testimonios reales en `components/landing/testimonials.tsx` (ahora tarjetas placeholder).
-- [ ] Enlaces reales de footer, redes sociales e "Iniciar sesión".
+- [ ] Testimonios reales en `components/landing/testimonials.tsx` (ahora tarjetas placeholder). El reto dice "no se aceptan contenidos de relleno": quitar la sección o poner opiniones reales (no inventarlas).
+- [ ] Confirmar la ortografía del email (`lowleyscanner` vs `Lowely`) y, si hay, dirección postal para el JSON-LD de Organization.
+- [ ] PageSpeed móvil: Performance 95 en local (LCP simulado 2,8 s). El suelo es React/Next (~120 KB) + fuentes Inter/Outfit (79 KB): sin JS da 99 y sin fuentes 97. Para 100 haría falta una decisión de diseño (p. ej. Inter → fuente del sistema). Medir de nuevo en PSI tras desplegar (Vercel usa HTTP/2 y puede dar algo mejor).
+- [ ] Tras desplegar: repetir PageSpeed (móvil y escritorio), Is Agentic y Pingdom (ubicación en Europa).
+- [ ] Redes sociales reales (el footer ahora solo enlaza email y GitHub).
 - [ ] Que "Acepto el reto" rellene el buscador con ese presupuesto (ahora solo hace scroll).
 - [ ] Revisar la landing en navegador real (móvil y escritorio): solo se ha verificado con build.
 
 ---
 
 ## Historial de conversaciones
+
+### 2026-12-10 — Reto 100/100: SEO, agentes de IA y rendimiento
+
+- **Pedido:** el enunciado "HOME PAGE · The 100/100 Challenge" + informe de Is Agentic (52/100) + PageSpeed con el error "robots.txt no es válido": mejorarlo todo.
+- **Causa del error de robots.txt:** el antiguo `proxy.ts` redirigía *todas* las rutas (también `/robots.txt`) a `/acceso`.
+- **Hecho:**
+  - Home pública y login al buscar (ver "Decisiones"). Logout vuelve a `/`. `lib/return-path.ts` evita redirecciones abiertas en `?volver=`.
+  - Archivos para buscadores y agentes: `app/robots.ts`, `app/sitemap.ts`, `app/llms.txt/route.ts`, `app/opengraph-image.tsx`, `app/icon.svg`, JSON-LD (`components/landing/structured-data.tsx`: Organization, WebSite, WebApplication con ofertas, FAQPage). Metadatos completos en `layout.tsx` (canonical, Open Graph, Twitter, `metadataBase`).
+  - Markdown para agentes: con `Accept: text/markdown` cualquier página responde en Markdown (`lib/negotiate.ts`, `lib/markdown.ts`, `app/md/[[...slug]]/route.ts`) con `Vary: Accept`; 404 en Markdown que apunta a `llms.txt` y al sitemap.
+  - Páginas de confianza: `/sobre-nosotros`, `/contacto`, `/privacidad` (alias `/about`, `/contact`, `/privacy`), con textos reales del proyecto (`lib/info-pages.ts`). Página 404 propia (`app/not-found.tsx`).
+  - Nueva sección "Qué es / Para quién / Qué problema resuelve" (`product-intro.tsx`) que pedía el enunciado.
+  - Footer: enlaces reales (páginas nuevas, `/llms.txt`, sitemap, email, GitHub); se quitaron las redes falsas.
+  - Accesibilidad: contrastes corregidos en todas las secciones.
+  - **Bug móvil:** el carrusel de "Retos" no era `relative` y sus textos `sr-only` ensanchaban la página a 1598 px en móvil (el navegador la alejaba). Corregido.
+  - Probado y descartado: `experimental.inlineCss` (duplica el CSS en el HTML) y `content-visibility: auto` (rompe los saltos a anclas del dock y el menú).
+  - Tests: `npm test` (6 unitarios) y `BASE_URL=… npm run test:endpoints` (21 contra el servidor).
+- **Resultados (local, `next start`):** typecheck, eslint y build OK; 6/6 y 21/21 tests. Lighthouse escritorio 100/100/100/100; móvil 95/100/100/100.
+- **Subido a GitHub** (rama `main`, junto con el overlay a 70) a petición del usuario; Vercel lo despliega solo.
+- **Pendiente:** las decisiones de la lista de pendientes.
+
+### 2026-12-10 — Overlay del acceso en gris oscuro
+
+- **Pedido:** overlay de la imagen de inicio de sesión en `#171717` con opacidad 50; después subida a 70.
+- **Hecho:** en `app/acceso/page.tsx` el degradado azul (`ink/80 → ink/65 → teal/60`) pasa a `bg-[#171717]/70`. Build OK. Subido a GitHub con el reto 100/100.
 
 ### 2026-12-10 — Subida a GitHub
 

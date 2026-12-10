@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Lowely Scanner</title>
+  <rect width="64" height="64" rx="16" fill="#FB8500"/>
+  <!-- Mochila simplificada -->
+  <g fill="none" stroke="#023047" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 18v-3a8 8 0 0 1 16 0v3"/>
+    <rect x="16" y="18" width="32" height="34" rx="9"/>
+    <path d="M24 36h16v16H24z"/>
+    <path d="M28 36v-4h8v4"/>
+  </g>
+</svg>

@@ -37,7 +37,7 @@ export function Hero() {
               Te decimos hasta dónde llegas.
             </span>
           </h1>
-          <p className="mt-4 text-lg text-ink/80">
+          <p className="mt-4 text-lg text-ink/90">
             Tú pones el presupuesto y el punto de salida. Nosotros te trazamos la ruta por etapas más larga que puedes pagar, al estilo del Camino.
           </p>
         </div>
@@ -46,7 +46,7 @@ export function Hero() {
           <RouteSearch />
         </div>
 
-        <p className="mt-4 flex items-center gap-1.5 text-sm text-ink/70">
+        <p className="mt-4 flex items-center gap-1.5 text-sm text-ink/90">
           <MapPin className="size-4" aria-hidden /> Rutas circulares: empiezas y acabas en el mismo sitio, sin billete de vuelta.
         </p>
       </div>

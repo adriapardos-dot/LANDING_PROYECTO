@@ -1,9 +1,11 @@
 "use client"
 
-import { useId, useRef, useState, type FormEvent } from "react"
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react"
+import { useRouter } from "next/navigation"
 import { CalendarDays, ChevronDown, MapPin, Minus, Plus, Search, SlidersHorizontal, Wallet } from "lucide-react"
 
-import { DURATION_DAYS, ORIGIN_SUGGESTIONS, generateRoute, type RouteResult } from "@/lib/routes"
+import { getSessionSnapshot, parseSession, subscribeSession } from "@/lib/auth-demo"
+import { DURATION_DAYS, ORIGIN_SUGGESTIONS, generateRoute, type Duration, type RouteResult } from "@/lib/routes"
 import { RouteResultCard } from "../route-result-card"
 import { AdvancedFilters, DEFAULT_FILTERS, type Filters } from "./advanced-filters"
 
@@ -12,6 +14,44 @@ const MAX_BUDGET = 2000
 const MAX_TRAVELLERS = 6
 
 type Errors = { budget?: string; origin?: string; dates?: string; movements?: string }
+
+/** Búsqueda guardada mientras el usuario inicia sesión (sessionStorage: solo esta pestaña) */
+const PENDING_KEY = "lowely_pending_search"
+type PendingSearch = {
+  budget: string
+  origin: string
+  dateFrom: string
+  dateTo: string
+  flexible: boolean
+  travellers: number
+  filters: Filters
+}
+
+/** Días de ruta (= etapas): por fechas si las hay, si no por la duración elegida */
+function daysFor(dateFrom: string, dateTo: string, duration: Duration) {
+  if (dateFrom && dateTo) {
+    const diff = (new Date(dateTo).getTime() - new Date(dateFrom).getTime()) / 86_400_000
+    return Math.max(Math.round(diff) + 1, 1)
+  }
+  return DURATION_DAYS[duration]
+}
+
+function planFor(p: PendingSearch) {
+  return generateRoute({
+    budget: Number(p.budget),
+    origin: p.origin,
+    travellers: p.travellers,
+    days: daysFor(p.dateFrom, p.dateTo, p.filters.duration),
+    flexible: p.flexible,
+    movements: p.filters.movements,
+    accommodation: p.filters.accommodation,
+    routeTypes: p.filters.routeTypes,
+    pace: p.filters.pace,
+    group: p.filters.group,
+    petFriendly: p.filters.petFriendly,
+    signposted: p.filters.signposted,
+  })
+}
 
 /* Estilos comunes de los campos */
 const fieldBox =
@@ -24,6 +64,7 @@ const today = () => new Date().toISOString().slice(0, 10)
 /** 2. BUSCADOR — presupuesto, salida, fechas y viajeros, con filtros avanzados y resultado */
 export function RouteSearch() {
   const ids = useId()
+  const router = useRouter()
   const budgetRef = useRef<HTMLInputElement>(null)
   const originRef = useRef<HTMLInputElement>(null)
   const returnRef = useRef<HTMLInputElement>(null)
@@ -66,14 +107,41 @@ export function RouteSearch() {
     return next
   }
 
-  /** Días de ruta (= etapas): por fechas si las hay, si no por la duración elegida */
-  function computeDays() {
-    if (dateFrom && dateTo) {
-      const diff = (new Date(dateTo).getTime() - new Date(dateFrom).getTime()) / 86_400_000
-      return Math.max(Math.round(diff) + 1, 1)
-    }
-    return DURATION_DAYS[filters.duration]
+  // ¿Hay sesión? (en el servidor no hay localStorage → null)
+  const loggedIn = parseSession(useSyncExternalStore(subscribeSession, getSessionSnapshot, () => null)) !== null
+
+  /** Ejecuta la búsqueda y baja hasta el resultado */
+  function showResult(p: PendingSearch) {
+    setSearchedBudget(Number(p.budget))
+    setResult(planFor(p))
+    // Esperar al render y bajar hasta el resultado
+    requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }))
   }
+
+  // Al volver de /acceso: recuperar la búsqueda pendiente y lanzarla
+  useEffect(() => {
+    const raw = sessionStorage.getItem(PENDING_KEY)
+    if (!raw || !parseSession(getSessionSnapshot())) return
+    sessionStorage.removeItem(PENDING_KEY)
+    let pending: PendingSearch
+    try {
+      pending = JSON.parse(raw)
+    } catch {
+      return
+    }
+    // Fuera del render inicial: sincronizamos el formulario con un dato externo (sessionStorage)
+    const frame = requestAnimationFrame(() => {
+      setBudget(pending.budget)
+      setOrigin(pending.origin)
+      setDateFrom(pending.dateFrom)
+      setDateTo(pending.dateTo)
+      setFlexible(pending.flexible)
+      setTravellers(pending.travellers)
+      setFilters(pending.filters)
+      showResult(pending)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [])
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -89,25 +157,16 @@ export function RouteSearch() {
       return
     }
 
-    const plan = generateRoute({
-      budget: budgetNumber,
-      origin,
-      travellers,
-      days: computeDays(),
-      flexible,
-      movements: filters.movements,
-      accommodation: filters.accommodation,
-      routeTypes: filters.routeTypes,
-      pace: filters.pace,
-      group: filters.group,
-      petFriendly: filters.petFriendly,
-      signposted: filters.signposted,
-    })
-    setSearchedBudget(budgetNumber)
-    setResult(plan)
+    const search: PendingSearch = { budget, origin, dateFrom, dateTo, flexible, travellers, filters }
 
-    // Esperar al render y bajar hasta el resultado
-    requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }))
+    // Generar rutas requiere cuenta: guardamos la búsqueda y vamos a /acceso
+    if (!parseSession(getSessionSnapshot())) {
+      sessionStorage.setItem(PENDING_KEY, JSON.stringify(search))
+      router.push(`/acceso?volver=${encodeURIComponent("/#buscador")}`)
+      return
+    }
+
+    showResult(search)
   }
 
   const errId = (k: keyof Errors) => `${ids}-${k}-error`
@@ -142,7 +201,7 @@ export function RouteSearch() {
                 aria-describedby={errors.budget ? errId("budget") : undefined}
                 className={`${inputBase} font-heading text-2xl font-bold`}
               />
-              <span className="font-heading text-2xl font-bold text-ink/60" aria-hidden>
+              <span className="font-heading text-2xl font-bold text-ink/75" aria-hidden>
                 €
               </span>
             </div>
@@ -160,7 +219,7 @@ export function RouteSearch() {
               onChange={(e) => setBudget(e.target.value)}
               className="mt-3 w-full accent-orange"
             />
-            <div className="flex justify-between text-xs text-ink/60" aria-hidden>
+            <div className="flex justify-between text-xs text-ink/75" aria-hidden>
               <span>{MIN_BUDGET} €</span>
               <span>{MAX_BUDGET.toLocaleString("es-ES")} €</span>
             </div>
@@ -298,6 +357,12 @@ export function RouteSearch() {
           </div>
         </div>
 
+        {!loggedIn && (
+          <p className="mt-3 text-sm text-ink/75">
+            Generar rutas es gratis con una cuenta: te la pedimos al buscar y vuelves aquí con tu búsqueda.
+          </p>
+        )}
+
         {/* Más filtros (desplegable) */}
         <button
           type="button"
@@ -325,7 +390,7 @@ export function RouteSearch() {
         {result && (
           <div className="mt-6">
             <RouteResultCard route={result} budget={searchedBudget} />
-            <p className="mt-2 text-center text-xs text-ink/60">Ruta orientativa generada con datos de ejemplo.</p>
+            <p className="mt-2 text-center text-xs text-ink/75">Ruta orientativa generada con datos de ejemplo.</p>
           </div>
         )}
         {result === null && (

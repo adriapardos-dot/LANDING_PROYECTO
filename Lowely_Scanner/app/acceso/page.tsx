@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Image from "next/image"
+import Link from "next/link"
 
 import { AuthPanel } from "@/components/auth/auth-panel"
 import { Logo } from "@/components/landing/logo"
@@ -7,12 +8,16 @@ import { Logo } from "@/components/landing/logo"
 import fondo from "@/imagenes/montaña_inicio.webp"
 
 export const metadata: Metadata = {
-  title: "Entra en Lowely Scanner",
-  description: "Inicia sesión o crea tu cuenta para generar tu ruta por etapas.",
+  title: "Acceso",
+  description: "Inicia sesión o crea tu cuenta gratuita para generar tu ruta por etapas.",
+  alternates: { canonical: "/acceso" },
+  // Formulario de login: no aporta nada en los buscadores
+  robots: { index: false, follow: true },
 }
 
 /**
- * Pantalla de acceso: lo primero que ve quien no ha iniciado sesión (ver proxy.ts).
+ * Pantalla de acceso: se llega al pulsar «Iniciar sesión», o al buscar / Premium sin sesión
+ * (con ?volver= para regresar después).
  * Foto de fondo a pantalla completa + capa azul translúcida + tarjeta centrada.
  */
 export default function AccesoPage() {
@@ -28,12 +33,12 @@ export default function AccesoPage() {
         sizes="100vw"
         className="-z-20 object-cover object-[center_70%]"
       />
-      {/* Capa azul transparente encima de la foto */}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-ink/80 via-ink/65 to-teal/60" />
+      {/* Capa oscura #171717 al 70 % encima de la foto */}
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[#171717]/70" />
 
       {/* Marca sobre el fondo */}
       <header className="mb-6 flex flex-col items-center text-center text-white">
-        <Logo href="/acceso" />
+        <Logo href="/" />
         <p className="mt-3 font-heading text-xl font-bold sm:text-2xl">
           Dinos cuánto tienes. <span className="text-sun">Te decimos hasta dónde llegas.</span>
         </p>
@@ -44,7 +49,10 @@ export default function AccesoPage() {
         <AuthPanel />
       </main>
 
-      <p className="mt-6 text-xs text-white/70">Proyecto de DAW · 2026 · Foto: Radis (Pexels)</p>
+      <Link href="/" className="mt-6 text-sm font-semibold text-white underline-offset-4 hover:underline">
+        ← Volver a la web
+      </Link>
+      <p className="mt-3 text-xs text-white/75">Proyecto de DAW · 2026 · Foto: Radis (Pexels)</p>
     </div>
   )
 }

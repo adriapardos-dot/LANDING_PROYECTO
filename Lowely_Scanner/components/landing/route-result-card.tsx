@@ -58,7 +58,7 @@ export function RouteResultCard({
           <dl className="mt-6 space-y-2">
             {breakdown.map((item) => (
               <div key={item.label} className="flex items-center justify-between border-b border-dashed border-ink/15 pb-2">
-                <dt className="text-ink/70">{item.label}</dt>
+                <dt className="text-ink/75">{item.label}</dt>
                 <dd className="font-semibold">{euro(item.amount)}</dd>
               </div>
             ))}
@@ -87,7 +87,7 @@ export function RouteResultCard({
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">{s.title}</p>
-                  <p className="flex flex-wrap gap-x-3 text-sm text-ink/70">
+                  <p className="flex flex-wrap gap-x-3 text-sm text-ink/75">
                     <span className="inline-flex items-center gap-1">
                       <Route className="size-3.5" aria-hidden /> {s.km} km
                     </span>

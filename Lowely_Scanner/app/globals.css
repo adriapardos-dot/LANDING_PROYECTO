@@ -8,7 +8,7 @@
     /* Paleta "Refreshing Summer Fun" */
     --color-sky: #8ECAE6;      /* fondos suaves / hero */
     --color-teal: #219EBC;     /* elementos secundarios, iconos */
-    --color-teal-ink: #1A7F98; /* teal oscurecido para texto/enlaces sobre blanco (contraste AA) */
+    --color-teal-ink: #146C85; /* teal oscurecido para texto/enlaces: AA sobre blanco y sobre fondos sky/25 */
     --color-ink: #023047;      /* texto principal, navbar y footer */
     --color-orange: #FB8500;   /* botones principales (CTA) */
     --color-sun: #FFB703;      /* precios, badges de ahorro y destacados */
@@ -141,6 +141,8 @@
   section[id] {
     scroll-margin-top: 5rem;
   }
+  /* Nota: no usar content-visibility: auto en las secciones. Mejora algo el FCP, pero con alturas
+     estimadas los saltos a anclas (#faq, #premium… desde el dock y el menú) acaban en otra sección. */
 }
 
 @media (prefers-reduced-motion: reduce) {

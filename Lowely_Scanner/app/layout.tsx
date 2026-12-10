@@ -1,19 +1,35 @@
 import type { Metadata, Viewport } from "next"
-import { Geist_Mono, Inter, Outfit } from "next/font/google"
+import { Inter, Outfit } from "next/font/google"
 
 import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
+import { SITE } from "@/lib/site"
 
-// Inter para el texto corrido, Outfit (redondeada y con carácter) para títulos
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
-const outfit = Outfit({ subsets: ["latin"], variable: "--font-heading" })
-const fontMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" })
+// Inter para el texto corrido, Outfit (redondeada y con carácter) para títulos.
+// next/font las sirve desde el propio dominio (sin peticiones a Google) con display: swap.
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" })
+const outfit = Outfit({ subsets: ["latin"], variable: "--font-heading", display: "swap" })
+
+const TITLE = `${SITE.name}: generador de rutas por etapas según tu presupuesto`
 
 export const metadata: Metadata = {
-  title: "Lowely Scanner — Dinos cuánto tienes. Te decimos hasta dónde llegas.",
-  description:
-    "Pon tu presupuesto y desde dónde sales: Lowely Scanner te arma el viaje que te lleva lo más lejos posible.",
+  metadataBase: new URL(SITE.url),
+  title: { default: TITLE, template: `%s · ${SITE.name}` },
+  description: SITE.description,
+  applicationName: SITE.name,
+  keywords: [...SITE.keywords],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: SITE.name,
+    locale: SITE.locale,
+    url: "/",
+    title: TITLE,
+    description: SITE.description,
+    // og:image: la genera app/opengraph-image.tsx
+  },
+  twitter: { card: "summary_large_image", title: TITLE, description: SITE.description },
+  robots: { index: true, follow: true },
 }
 
 export const viewport: Viewport = {
@@ -26,15 +42,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html
-      lang="es"
-      suppressHydrationWarning
-      className={cn("antialiased font-sans", inter.variable, outfit.variable, fontMono.variable)}
-    >
-      <body>
-        {/* La landing solo tiene diseño claro: fijamos el tema para que el modo oscuro del sistema no la rompa */}
-        <ThemeProvider forcedTheme="light">{children}</ThemeProvider>
-      </body>
+    <html lang={SITE.lang} className={cn("antialiased font-sans", inter.variable, outfit.variable)}>
+      <body>{children}</body>
     </html>
   )
 }

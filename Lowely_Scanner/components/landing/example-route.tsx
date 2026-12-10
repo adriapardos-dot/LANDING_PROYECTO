@@ -35,7 +35,7 @@ export function ExampleRoute() {
         <div className="mt-10">
           <RouteResultCard route={example} budget={EXAMPLE_BUDGET} />
         </div>
-        <p className="mt-3 text-xs text-ink/60">*Ruta y precios de ejemplo, orientativos.</p>
+        <p className="mt-3 text-xs text-ink/75">*Ruta y precios de ejemplo, orientativos.</p>
       </div>
     </section>
   )
